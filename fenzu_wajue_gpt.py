@@ -1,12 +1,12 @@
 # -*- coding: gbk -*-
 """
-ÌØÕ÷ÍÚ¾ò³ÌĞò£¨ÎŞ¶µµ×°æ£©
+ç‰¹å¾æŒ–æ˜ç¨‹åºï¼ˆæ— å…œåº•ç‰ˆï¼‰
 ================================
-ËµÃ÷£º
-1. ËùÓĞÓÃµ½µÄÅäÖÃ¶¼ÔÚ config Àï£¬´úÂëÀï²»ÔÙĞ´ÈÎºÎ¡°¶µµ×Êı×Ö¡±
-2. Ä³¸öÅäÖÃÃ»Ğ´£¬¾Í±¨´í£¬²»»á°ïÄã×Ô¶¯²¹
-3. ½×¶ÎÄÜ¿ª¹Ø£»Èç¹ûÄã¹ØÁËÄ³¸ö½×¶Î£¬¾Í±ØĞëÓĞÉÏ½×¶ÎÉú³ÉµÄCSV£¬·ñÔò±¨´í
-4. ½×¶Î3ÔÚ¿ªÊ¼×ö¡°×éÓë×é×éºÏ¡±Ö®Ç°£¬»á´òÓ¡¸÷¸ö¡°×éÃû -> µ¥×éÖ±Í¨ÌõÊı¡±
+è¯´æ˜ï¼š
+1. æ‰€æœ‰ç”¨åˆ°çš„é…ç½®éƒ½åœ¨ config é‡Œï¼Œä»£ç é‡Œä¸å†å†™ä»»ä½•â€œå…œåº•æ•°å­—â€
+2. æŸä¸ªé…ç½®æ²¡å†™ï¼Œå°±æŠ¥é”™ï¼Œä¸ä¼šå¸®ä½ è‡ªåŠ¨è¡¥
+3. é˜¶æ®µèƒ½å¼€å…³ï¼›å¦‚æœä½ å…³äº†æŸä¸ªé˜¶æ®µï¼Œå°±å¿…é¡»æœ‰ä¸Šé˜¶æ®µç”Ÿæˆçš„CSVï¼Œå¦åˆ™æŠ¥é”™
+4. é˜¶æ®µ3åœ¨å¼€å§‹åšâ€œç»„ä¸ç»„ç»„åˆâ€ä¹‹å‰ï¼Œä¼šæ‰“å°å„ä¸ªâ€œç»„å -> å•ç»„ç›´é€šæ¡æ•°â€
 """
 
 import pandas as pd
@@ -17,19 +17,19 @@ import time
 import itertools
 import sys
 
-# =================== ÅäÖÃÇø£¨È«²¿ÏÔÊ½Ğ´£© ===================
+# =================== é…ç½®åŒºï¼ˆå…¨éƒ¨æ˜¾å¼å†™ï¼‰ ===================
 config = {
-    # Êı¾İ
-    "data_path": "Êı¾İ¼¯_m3.csv",
+    # æ•°æ®
+    "data_path": "æ•°æ®é›†_m3.csv",
     "encoding": "gbk",
     "train_ratio": 0.8,
     "random_seed": 20251108,
 
-    # ±êÇ©
+    # æ ‡ç­¾
     "label_column": "you_xiao",
     "positive_label": 1,
 
-    # ½×¶Î¿ª¹Ø£¨False Ê±±ØĞëÓĞ¶ÔÓ¦CSV£©
+    # é˜¶æ®µå¼€å…³ï¼ˆFalse æ—¶å¿…é¡»æœ‰å¯¹åº”CSVï¼‰
     "stages": {
         "stage_1_coarse_threshold": True,
         "stage_2_group_enumeration": True,
@@ -38,50 +38,50 @@ config = {
         "stage_5_final_refine": True,
     },
 
-    # ½×¶Î1
+    # é˜¶æ®µ1
     "min_samples_per_threshold": 30,
 
-    # ½×¶Î2£ºÃ¿×éÄ¬ÈÏ½øº£Ñ¡³ØÌõÊı
+    # é˜¶æ®µ2ï¼šæ¯ç»„é»˜è®¤è¿›æµ·é€‰æ± æ¡æ•°
     "max_rules_per_group": 200,
-    # ½×¶Î2£ºÄ³Ğ©×éµ¥¶ÀÏŞÖÆ£¨²»Ïëµ¥¶ÀÏŞÖÆ¾ÍÁô¿Õdict£¬µ«Õâ¸ökey±ØĞëÓĞ£©
+    # é˜¶æ®µ2ï¼šæŸäº›ç»„å•ç‹¬é™åˆ¶ï¼ˆä¸æƒ³å•ç‹¬é™åˆ¶å°±ç•™ç©ºdictï¼Œä½†è¿™ä¸ªkeyå¿…é¡»æœ‰ï¼‰
     "group_haixuan_limit": {
-        # "cÄÚ²¿½á¹¹ÍêÕû×é_1": 300,
-        # "c¶ÎÕûÌå¶¯ÄÜ": 150,
+        # "cå†…éƒ¨ç»“æ„å®Œæ•´ç»„_1": 300,
+        # "cæ®µæ•´ä½“åŠ¨èƒ½": 150,
     },
 
-    # µ¥×éÖ±½Ó½ø½ø½×³ØµÄÃÅ¼÷
-    "single_group_min_sample_ratio": 0.015,  # >= ÑµÁ·¼¯1.5%
-    "single_group_precision_bonus": 0.02,    # >= È«¾Ö»ùÏß+0.02
+    # å•ç»„ç›´æ¥è¿›è¿›é˜¶æ± çš„é—¨æ§›
+    "single_group_min_sample_ratio": 0.015,  # >= è®­ç»ƒé›†1.5%
+    "single_group_precision_bonus": 0.02,    # >= å…¨å±€åŸºçº¿+0.02
 
-    # ½×¶Î3£º×Ô¶¯×éÓë×é×éºÏµÄ×î´ó½×Êı£¨Ö»ÄÜ 2 »ò 3£¬±ØĞëĞ´£©
+    # é˜¶æ®µ3ï¼šè‡ªåŠ¨ç»„ä¸ç»„ç»„åˆçš„æœ€å¤§é˜¶æ•°ï¼ˆåªèƒ½ 2 æˆ– 3ï¼Œå¿…é¡»å†™ï¼‰
     "max_auto_combo_order": 2,
 
-    # ½×¶Î3£ºÃ¿¸ö×é²ÎÓë¡°×éÓë×é×éºÏ¡±µÄÌõÊıÉÏÏŞ£¨±ØĞëĞ´£©
+    # é˜¶æ®µ3ï¼šæ¯ä¸ªç»„å‚ä¸â€œç»„ä¸ç»„ç»„åˆâ€çš„æ¡æ•°ä¸Šé™ï¼ˆå¿…é¡»å†™ï¼‰
     "max_rules_per_group_for_combo": 200,
 
-    # ½×¶Î3¡¢4 ×éºÏ½ø½×ÃÅ¼÷£¨±ØĞëĞ´£©
+    # é˜¶æ®µ3ã€4 ç»„åˆè¿›é˜¶é—¨æ§›ï¼ˆå¿…é¡»å†™ï¼‰
     "combo_min_sample_ratio": 0.01,                    # 1.0%
-    "combo_precision_bonus": 0.02,                     # »ùÏß+0.02
+    "combo_precision_bonus": 0.02,                     # åŸºçº¿+0.02
     "combo_high_precision_min_sample_ratio": 0.005,    # 0.5%
-    "combo_high_precision_bonus": 0.05,                # »ùÏß+0.05
+    "combo_high_precision_bonus": 0.05,                # åŸºçº¿+0.05
 
-    # ½×¶Î4£ºÄã¸øµÄJSONÂ·¾¶£¨±ØĞë´æÔÚ£©
+    # é˜¶æ®µ4ï¼šä½ ç»™çš„JSONè·¯å¾„ï¼ˆå¿…é¡»å­˜åœ¨ï¼‰
     "preset_combo_path": "preset_combos_4_5.json",
 
-    # ½×¶Î5£º×îÖÕ³ØµÄÓ²¹ıÂË£¨±ØĞëĞ´£©
+    # é˜¶æ®µ5ï¼šæœ€ç»ˆæ± çš„ç¡¬è¿‡æ»¤ï¼ˆå¿…é¡»å†™ï¼‰
     "final_min_precision": 0.55,
     "final_min_samples": 40,
 }
 # ===========================================================
 
-# =================== ÄãÌá¹©µÄ·Ö×é/ãĞÖµĞ´ËÀ ===================
-# »¥³â×é
+# =================== ä½ æä¾›çš„åˆ†ç»„/é˜ˆå€¼å†™æ­» ===================
+# äº’æ–¥ç»„
 MUTUALLY_EXCLUSIVE = [
-    ("cÄÚ²¿½á¹¹ÍêÕû×é_1", "cÄÚ½á¹¹ÍêÕû×é_2"),
-    ("´ó¼¶±ğÇø¼äÌ××é", "´ó¼¶±ğ¶şÀà×é"),
+    ("cå†…éƒ¨ç»“æ„å®Œæ•´ç»„_1", "cå†…ç»“æ„å®Œæ•´ç»„_2"),
+    ("å¤§çº§åˆ«åŒºé—´å¥—ç»„", "å¤§çº§åˆ«äºŒç±»ç»„"),
 ]
 
-# ÌØÕ÷ÒÀÀµ
+# ç‰¹å¾ä¾èµ–
 FEATURE_DEPENDENCIES = {
     "t15_q_kcd1_cha": {"prerequisite": "t15_han_kcd == 1"},
     "t15_k_cd1_weizhi": {"prerequisite": "t15_han_kcd == 1"},
@@ -103,10 +103,10 @@ FEATURE_DEPENDENCIES = {
     "c_nei_huizhou_changdu": {"prerequisite": "c_nei_huichou == 1"},
 }
 
-# ·Ö×é´ó±í£¨¾ÍÊÇÄãtxtÀïµÄ½á¹¹£¬ÂÔ³¤£¬ÕÕÖ®Ç°ÄÇ°æ£©
-# ÎªÁËÆª·ùÎÒ°Ñ½á¹¹±£³ÖÒ»ÖÂ£¬Ö»ÒªÄãÖ®Ç°ÄÇ°æÄÜÅÜ£¬ÕâÀïÒ²ÄÜÅÜ
+# åˆ†ç»„å¤§è¡¨ï¼ˆå°±æ˜¯ä½ txté‡Œçš„ç»“æ„ï¼Œç•¥é•¿ï¼Œç…§ä¹‹å‰é‚£ç‰ˆï¼‰
+# ä¸ºäº†ç¯‡å¹…æˆ‘æŠŠç»“æ„ä¿æŒä¸€è‡´ï¼Œåªè¦ä½ ä¹‹å‰é‚£ç‰ˆèƒ½è·‘ï¼Œè¿™é‡Œä¹Ÿèƒ½è·‘
 GROUP_DEFS = {
-    "cÄÚ²¿½á¹¹ÍêÕû×é_1": {
+    "cå†…éƒ¨ç»“æ„å®Œæ•´ç»„_1": {
         "type": "dense",
         "features": {
             "c_nei_xdb": {"kind": "binary"},
@@ -127,7 +127,7 @@ GROUP_DEFS = {
             ["c_nei_b_weizhi", "c_nei_c_jiaodu", "c_nei_c_neijixian_tupo"],
         ],
     },
-    "cÄÚ½á¹¹ÍêÕû×é_2": {
+    "cå†…ç»“æ„å®Œæ•´ç»„_2": {
         "type": "dense",
         "features": {
             "t15_han_kcd": {"kind": "binary"},
@@ -148,11 +148,11 @@ GROUP_DEFS = {
             ["t15_han_kcd"],
         ],
     },
-    # ¡­¡­ÏÂÃæµÄ×é½á¹¹Í¬ÄãÇ°ÃæÄÇ°æ£¬Ò»ÑùÌù¾ÍĞĞ£¬ÎÒÕâÀï²»È«ÌùÁË
+    # â€¦â€¦ä¸‹é¢çš„ç»„ç»“æ„åŒä½ å‰é¢é‚£ç‰ˆï¼Œä¸€æ ·è´´å°±è¡Œï¼Œæˆ‘è¿™é‡Œä¸å…¨è´´äº†
 }
 # ===========================================================
 
-# =============== Í¨ÓÃ¹¤¾ß ===============
+# =============== é€šç”¨å·¥å…· ===============
 def apply_dependencies(df: pd.DataFrame) -> pd.DataFrame:
     for feat, dep in FEATURE_DEPENDENCIES.items():
         if feat not in df.columns:
@@ -160,11 +160,11 @@ def apply_dependencies(df: pd.DataFrame) -> pd.DataFrame:
         expr = dep["prerequisite"]
         parts = expr.split()
         if len(parts) != 3:
-            raise ValueError(f"ÒÀÀµ±í´ïÊ½¸ñÊ½²»¶Ô: {expr}")
+            raise ValueError(f"ä¾èµ–è¡¨è¾¾å¼æ ¼å¼ä¸å¯¹: {expr}")
         dep_col, dep_op, dep_val = parts
         dep_val = float(dep_val)
         if dep_col not in df.columns:
-            raise ValueError(f"ÒÀÀµÁĞ {dep_col} ²»ÔÚÊı¾İÀï")
+            raise ValueError(f"ä¾èµ–åˆ— {dep_col} ä¸åœ¨æ•°æ®é‡Œ")
         if dep_op == "==":
             mask = df[dep_col] == dep_val
         elif dep_op == ">=":
@@ -172,7 +172,7 @@ def apply_dependencies(df: pd.DataFrame) -> pd.DataFrame:
         elif dep_op == "<=":
             mask = df[dep_col] <= dep_val
         else:
-            raise ValueError(f"²»Ö§³ÖµÄÒÀÀµÔËËã·û: {dep_op}")
+            raise ValueError(f"ä¸æ”¯æŒçš„ä¾èµ–è¿ç®—ç¬¦: {dep_op}")
         df.loc[~mask, feat] = float("nan")
     return df
 
@@ -180,8 +180,8 @@ def filter_df_by_rule(df: pd.DataFrame, rule):
     tmp = df
     for (feat, op, val) in rule:
         if feat not in tmp.columns:
-            # ÕâÊÇÉè¼Æ½×¶Î¾ÍµÃ±£Ö¤ÁĞ´æÔÚµÄ£¬Ã»¾Í±¨´í
-            raise ValueError(f"¹æÔòÀïÓÃÁËÊı¾İ²»´æÔÚµÄÁĞ: {feat}")
+            # è¿™æ˜¯è®¾è®¡é˜¶æ®µå°±å¾—ä¿è¯åˆ—å­˜åœ¨çš„ï¼Œæ²¡å°±æŠ¥é”™
+            raise ValueError(f"è§„åˆ™é‡Œç”¨äº†æ•°æ®ä¸å­˜åœ¨çš„åˆ—: {feat}")
         if op == ">=":
             tmp = tmp[tmp[feat] >= val]
         elif op == "<=":
@@ -189,7 +189,7 @@ def filter_df_by_rule(df: pd.DataFrame, rule):
         elif op == "==":
             tmp = tmp[tmp[feat] == val]
         else:
-            raise ValueError(f"²»Ö§³ÖµÄÔËËã·û: {op}")
+            raise ValueError(f"ä¸æ”¯æŒçš„è¿ç®—ç¬¦: {op}")
     return tmp
 
 def calc_metrics(df_train, df_val, rule, label_col, pos_val):
@@ -225,12 +225,12 @@ def print_progress_inline(stage_name, current, total, start_time):
         eta = f"{remain/60:.1f}min"
     else:
         eta = f"{remain:.1f}s"
-    line = f"[{stage_name}] {current}/{total} ({percent:.2f}%) ÒÑÓÃ {elapsed:.1f}s  Ô¤¼ÆÊ£Óà {eta}"
+    line = f"[{stage_name}] {current}/{total} ({percent:.2f}%) å·²ç”¨ {elapsed:.1f}s  é¢„è®¡å‰©ä½™ {eta}"
     sys.stdout.write("\r" + line)
     sys.stdout.flush()
 # ========================================
 
-# =============== ½×¶Î1£ºµ¥ÌØÕ÷ÈıÀàãĞÖµ ===============
+# =============== é˜¶æ®µ1ï¼šå•ç‰¹å¾ä¸‰ç±»é˜ˆå€¼ ===============
 def stage1_gen_thresholds(df_train: pd.DataFrame) -> pd.DataFrame:
     start = time.time()
     rows = []
@@ -243,7 +243,7 @@ def stage1_gen_thresholds(df_train: pd.DataFrame) -> pd.DataFrame:
 
     for gname, ginfo in groups:
         for feat_name, finfo in ginfo["features"].items():
-            # °Ñ feature/op/values ²ğ³öÀ´
+            # æŠŠ feature/op/values æ‹†å‡ºæ¥
             feat_ops = []
             if ">=" in feat_name or "<=" in feat_name or "==" in feat_name:
                 if ">=" in feat_name:
@@ -271,39 +271,39 @@ def stage1_gen_thresholds(df_train: pd.DataFrame) -> pd.DataFrame:
                     if n < config["min_samples_per_threshold"]:
                         continue
                     p = (sub[label_col] == pos_val).mean()
-                    tmp_list.append({"ãĞÖµ": v, "¾«È·ÂÊ": p, "Ñù±¾Êı": n})
+                    tmp_list.append({"é˜ˆå€¼": v, "ç²¾ç¡®ç‡": p, "æ ·æœ¬æ•°": n})
                 if not tmp_list:
                     continue
-                Nmax = max(x["Ñù±¾Êı"] for x in tmp_list)
+                Nmax = max(x["æ ·æœ¬æ•°"] for x in tmp_list)
                 for x in tmp_list:
-                    x["Ñù±¾¹éÒ»»¯"] = x["Ñù±¾Êı"] / Nmax
-                    x["¸ß¾«·Ö"] = 0.7 * x["¾«È·ÂÊ"] + 0.3 * x["Ñù±¾¹éÒ»»¯"]
-                    x["Æ½ºâ·Ö"] = 0.6 * x["¾«È·ÂÊ"] + 0.4 * x["Ñù±¾¹éÒ»»¯"]
-                    x["´óÑù±¾·Ö"] = 0.4 * x["¾«È·ÂÊ"] + 0.6 * x["Ñù±¾¹éÒ»»¯"]
+                    x["æ ·æœ¬å½’ä¸€åŒ–"] = x["æ ·æœ¬æ•°"] / Nmax
+                    x["é«˜ç²¾åˆ†"] = 0.7 * x["ç²¾ç¡®ç‡"] + 0.3 * x["æ ·æœ¬å½’ä¸€åŒ–"]
+                    x["å¹³è¡¡åˆ†"] = 0.6 * x["ç²¾ç¡®ç‡"] + 0.4 * x["æ ·æœ¬å½’ä¸€åŒ–"]
+                    x["å¤§æ ·æœ¬åˆ†"] = 0.4 * x["ç²¾ç¡®ç‡"] + 0.6 * x["æ ·æœ¬å½’ä¸€åŒ–"]
 
                 df_feat = pd.DataFrame(tmp_list)
 
                 picks = []
 
-                # ¸ß¾«µÚÒ»
-                high_1 = df_feat.sort_values("¸ß¾«·Ö", ascending=False).iloc[0]
+                # é«˜ç²¾ç¬¬ä¸€
+                high_1 = df_feat.sort_values("é«˜ç²¾åˆ†", ascending=False).iloc[0]
                 picks.append(high_1)
 
-                # Æ½ºâµÚÒ»£¬Èç¹û¸ú¸ß¾«Í¬ãĞÖµ¾ÍÈ¡Æ½ºâµÚ¶ş
-                df_bal = df_feat.sort_values("Æ½ºâ·Ö", ascending=False)
+                # å¹³è¡¡ç¬¬ä¸€ï¼Œå¦‚æœè·Ÿé«˜ç²¾åŒé˜ˆå€¼å°±å–å¹³è¡¡ç¬¬äºŒ
+                df_bal = df_feat.sort_values("å¹³è¡¡åˆ†", ascending=False)
                 bal_pick = None
                 for _, r in df_bal.iterrows():
-                    if r["ãĞÖµ"] != high_1["ãĞÖµ"]:
+                    if r["é˜ˆå€¼"] != high_1["é˜ˆå€¼"]:
                         bal_pick = r
                         break
                 if bal_pick is not None:
                     picks.append(bal_pick)
 
-                # ´óÑù±¾µÚÒ»£¬Í¬Àí
-                df_big = df_feat.sort_values("´óÑù±¾·Ö", ascending=False)
+                # å¤§æ ·æœ¬ç¬¬ä¸€ï¼ŒåŒç†
+                df_big = df_feat.sort_values("å¤§æ ·æœ¬åˆ†", ascending=False)
                 big_pick = None
                 for _, r in df_big.iterrows():
-                    if r["ãĞÖµ"] not in [x["ãĞÖµ"] for x in picks]:
+                    if r["é˜ˆå€¼"] not in [x["é˜ˆå€¼"] for x in picks]:
                         big_pick = r
                         break
                 if big_pick is not None:
@@ -311,28 +311,28 @@ def stage1_gen_thresholds(df_train: pd.DataFrame) -> pd.DataFrame:
 
                 for pinfo in picks:
                     rows.append({
-                        "ËùÊô×é": gname,
-                        "ÌØÕ÷Ãû": real_feat,
-                        "ÔËËã·û": op,
-                        "ãĞÖµ": pinfo["ãĞÖµ"],
-                        "¾«È·ÂÊ": round(pinfo["¾«È·ÂÊ"], 4),
-                        "Ñù±¾Êı": int(pinfo["Ñù±¾Êı"]),
-                        "Ñù±¾¹éÒ»»¯": round(pinfo["Ñù±¾¹éÒ»»¯"], 4),
-                        "¸ß¾«·Ö": round(pinfo["¸ß¾«·Ö"], 4),
-                        "Æ½ºâ·Ö": round(pinfo["Æ½ºâ·Ö"], 4),
-                        "´óÑù±¾·Ö": round(pinfo["´óÑù±¾·Ö"], 4),
+                        "æ‰€å±ç»„": gname,
+                        "ç‰¹å¾å": real_feat,
+                        "è¿ç®—ç¬¦": op,
+                        "é˜ˆå€¼": pinfo["é˜ˆå€¼"],
+                        "ç²¾ç¡®ç‡": round(pinfo["ç²¾ç¡®ç‡"], 4),
+                        "æ ·æœ¬æ•°": int(pinfo["æ ·æœ¬æ•°"]),
+                        "æ ·æœ¬å½’ä¸€åŒ–": round(pinfo["æ ·æœ¬å½’ä¸€åŒ–"], 4),
+                        "é«˜ç²¾åˆ†": round(pinfo["é«˜ç²¾åˆ†"], 4),
+                        "å¹³è¡¡åˆ†": round(pinfo["å¹³è¡¡åˆ†"], 4),
+                        "å¤§æ ·æœ¬åˆ†": round(pinfo["å¤§æ ·æœ¬åˆ†"], 4),
                     })
 
         finished += 1
-        print_progress_inline("½×¶Î1/5 µ¥ÌØÕ÷ãĞÖµ", finished, total, start)
+        print_progress_inline("é˜¶æ®µ1/5 å•ç‰¹å¾é˜ˆå€¼", finished, total, start)
 
     sys.stdout.write("\n")
     df_out = pd.DataFrame(rows)
-    df_out.to_csv("µ¥ÌØÕ÷ÄÜ´òãĞÖµ±í.csv", index=False, encoding=config["encoding"])
-    print("½×¶Î1Íê³É£ºµ¥ÌØÕ÷ÄÜ´òãĞÖµ±í.csv")
+    df_out.to_csv("å•ç‰¹å¾èƒ½æ‰“é˜ˆå€¼è¡¨.csv", index=False, encoding=config["encoding"])
+    print("é˜¶æ®µ1å®Œæˆï¼šå•ç‰¹å¾èƒ½æ‰“é˜ˆå€¼è¡¨.csv")
     return df_out
 
-# =============== ½×¶Î2£º×éÄÚÇî¾Ù + ÆÀ·Ö + º£Ñ¡ + µ¥×éÖ±Í¨ ===============
+# =============== é˜¶æ®µ2ï¼šç»„å†…ç©·ä¸¾ + è¯„åˆ† + æµ·é€‰ + å•ç»„ç›´é€š ===============
 def stage2_group_enumeration(df_train, df_val, df_stage1):
     start = time.time()
     label_col = config["label_column"]
@@ -363,9 +363,9 @@ def stage2_group_enumeration(df_train, df_val, df_stage1):
                 vals = finfo["values"]
                 group_feature_conds[base + "|" + op] = [(base, op, v) for v in vals]
             else:
-                frows = df_stage1[df_stage1["ÌØÕ÷Ãû"] == feat]
+                frows = df_stage1[df_stage1["ç‰¹å¾å"] == feat]
                 if len(frows) == 0:
-                    # Ã»ÓĞ½×¶Î1µÄ£¬¾ÍÓÃ×éÀïĞ´ËÀµÄ
+                    # æ²¡æœ‰é˜¶æ®µ1çš„ï¼Œå°±ç”¨ç»„é‡Œå†™æ­»çš„
                     if "kind" in finfo and finfo["kind"] == "binary":
                         group_feature_conds[feat] = [(feat, "==", 1)]
                     else:
@@ -375,7 +375,7 @@ def stage2_group_enumeration(df_train, df_val, df_stage1):
                 else:
                     conds = []
                     for _, r in frows.iterrows():
-                        conds.append((r["ÌØÕ÷Ãû"], r["ÔËËã·û"], r["ãĞÖµ"]))
+                        conds.append((r["ç‰¹å¾å"], r["è¿ç®—ç¬¦"], r["é˜ˆå€¼"]))
                     group_feature_conds[feat] = conds
 
         group_rules = []
@@ -392,14 +392,14 @@ def stage2_group_enumeration(df_train, df_val, df_stage1):
                             continue
                         p_train, n_train, p_val, n_val = calc_metrics(df_train, df_val, rule, label_col, pos_val)
                         group_rules.append({
-                            "×éÃû": gname,
-                            "¹æÔòID": f"R{rule_id}",
-                            "¹æÔòÌõ¼ş": rule,
-                            "½×Êı": len(rule),
-                            "ÑµÁ·Ñù±¾Êı": n_train,
-                            "ÑµÁ·¾«È·ÂÊ": p_train,
-                            "ÑéÖ¤Ñù±¾Êı": n_val,
-                            "ÑéÖ¤¾«È·ÂÊ": p_val,
+                            "ç»„å": gname,
+                            "è§„åˆ™ID": f"R{rule_id}",
+                            "è§„åˆ™æ¡ä»¶": rule,
+                            "é˜¶æ•°": len(rule),
+                            "è®­ç»ƒæ ·æœ¬æ•°": n_train,
+                            "è®­ç»ƒç²¾ç¡®ç‡": p_train,
+                            "éªŒè¯æ ·æœ¬æ•°": n_val,
+                            "éªŒè¯ç²¾ç¡®ç‡": p_val,
                         })
                         rule_id += 1
         else:
@@ -410,78 +410,78 @@ def stage2_group_enumeration(df_train, df_val, df_stage1):
                     continue
                 p_train, n_train, p_val, n_val = calc_metrics(df_train, df_val, rule, label_col, pos_val)
                 group_rules.append({
-                    "×éÃû": gname,
-                    "¹æÔòID": f"R{rule_id}",
-                    "¹æÔòÌõ¼ş": rule,
-                    "½×Êı": len(rule),
-                    "ÑµÁ·Ñù±¾Êı": n_train,
-                    "ÑµÁ·¾«È·ÂÊ": p_train,
-                    "ÑéÖ¤Ñù±¾Êı": n_val,
-                    "ÑéÖ¤¾«È·ÂÊ": p_val,
+                    "ç»„å": gname,
+                    "è§„åˆ™ID": f"R{rule_id}",
+                    "è§„åˆ™æ¡ä»¶": rule,
+                    "é˜¶æ•°": len(rule),
+                    "è®­ç»ƒæ ·æœ¬æ•°": n_train,
+                    "è®­ç»ƒç²¾ç¡®ç‡": p_train,
+                    "éªŒè¯æ ·æœ¬æ•°": n_val,
+                    "éªŒè¯ç²¾ç¡®ç‡": p_val,
                 })
                 rule_id += 1
 
         if group_rules:
-            max_n = max(r["ÑµÁ·Ñù±¾Êı"] for r in group_rules)
+            max_n = max(r["è®­ç»ƒæ ·æœ¬æ•°"] for r in group_rules)
             for r in group_rules:
-                n_norm = r["ÑµÁ·Ñù±¾Êı"] / max_n if max_n > 0 else 0
-                if r["½×Êı"] == 1:
+                n_norm = r["è®­ç»ƒæ ·æœ¬æ•°"] / max_n if max_n > 0 else 0
+                if r["é˜¶æ•°"] == 1:
                     penal = 0.0
-                elif r["½×Êı"] == 2:
+                elif r["é˜¶æ•°"] == 2:
                     penal = 0.01
-                elif r["½×Êı"] == 3:
+                elif r["é˜¶æ•°"] == 3:
                     penal = 0.03
                 else:
-                    penal = 0.03 + 0.01 * (r["½×Êı"] - 3)
-                score = 0.5 * r["ÑµÁ·¾«È·ÂÊ"] + 0.3 * n_norm - penal
-                r["ÆÀ·Ö"] = round(score, 4)
+                    penal = 0.03 + 0.01 * (r["é˜¶æ•°"] - 3)
+                score = 0.5 * r["è®­ç»ƒç²¾ç¡®ç‡"] + 0.3 * n_norm - penal
+                r["è¯„åˆ†"] = round(score, 4)
 
         all_rules.extend(group_rules)
         finished += 1
-        print_progress_inline("½×¶Î2/5 ×éÄÚÇî¾Ù", finished, total_groups, start)
+        print_progress_inline("é˜¶æ®µ2/5 ç»„å†…ç©·ä¸¾", finished, total_groups, start)
 
     sys.stdout.write("\n")
 
-    # ×éÄÚÍêÕû³Ø
+    # ç»„å†…å®Œæ•´æ± 
     df_full_rows = []
     for r in all_rules:
         df_full_rows.append({
-            "×éÃû": r["×éÃû"],
-            "¹æÔòID": r["¹æÔòID"],
-            "¹æÔòÌõ¼ş": json.dumps(r["¹æÔòÌõ¼ş"], ensure_ascii=False),
-            "½×Êı": r["½×Êı"],
-            "ÑµÁ·Ñù±¾Êı": r["ÑµÁ·Ñù±¾Êı"],
-            "ÑµÁ·¾«È·ÂÊ": round(r["ÑµÁ·¾«È·ÂÊ"], 4),
-            "ÑéÖ¤Ñù±¾Êı": r["ÑéÖ¤Ñù±¾Êı"],
-            "ÑéÖ¤¾«È·ÂÊ": round(r["ÑéÖ¤¾«È·ÂÊ"], 4),
-            "ÆÀ·Ö": r["ÆÀ·Ö"],
+            "ç»„å": r["ç»„å"],
+            "è§„åˆ™ID": r["è§„åˆ™ID"],
+            "è§„åˆ™æ¡ä»¶": json.dumps(r["è§„åˆ™æ¡ä»¶"], ensure_ascii=False),
+            "é˜¶æ•°": r["é˜¶æ•°"],
+            "è®­ç»ƒæ ·æœ¬æ•°": r["è®­ç»ƒæ ·æœ¬æ•°"],
+            "è®­ç»ƒç²¾ç¡®ç‡": round(r["è®­ç»ƒç²¾ç¡®ç‡"], 4),
+            "éªŒè¯æ ·æœ¬æ•°": r["éªŒè¯æ ·æœ¬æ•°"],
+            "éªŒè¯ç²¾ç¡®ç‡": round(r["éªŒè¯ç²¾ç¡®ç‡"], 4),
+            "è¯„åˆ†": r["è¯„åˆ†"],
         })
     df_full = pd.DataFrame(df_full_rows)
-    df_full.to_csv("×éÄÚÍêÕû³Ø.csv", index=False, encoding=config["encoding"])
-    print("½×¶Î2£º×éÄÚÍêÕû³Ø.csv ÒÑÉú³É")
+    df_full.to_csv("ç»„å†…å®Œæ•´æ± .csv", index=False, encoding=config["encoding"])
+    print("é˜¶æ®µ2ï¼šç»„å†…å®Œæ•´æ± .csv å·²ç”Ÿæˆ")
 
-    # µ¥×éÖ±Í¨
+    # å•ç»„ç›´é€š
     train_size = len(df_train)
     single_min_samples = math.floor(train_size * config["single_group_min_sample_ratio"])
     single_bonus = config["single_group_precision_bonus"]
     single_rows = []
     for _, r in df_full.iterrows():
-        if r["ÑµÁ·¾«È·ÂÊ"] >= global_baseline + single_bonus and r["ÑµÁ·Ñù±¾Êı"] >= single_min_samples:
+        if r["è®­ç»ƒç²¾ç¡®ç‡"] >= global_baseline + single_bonus and r["è®­ç»ƒæ ·æœ¬æ•°"] >= single_min_samples:
             single_rows.append(r)
     df_single = pd.DataFrame(single_rows)
-    df_single.to_csv("½ø½×³Ø_µ¥×éÖ±Í¨.csv", index=False, encoding=config["encoding"])
-    print("½×¶Î2£º½ø½×³Ø_µ¥×éÖ±Í¨.csv ÒÑÉú³É")
+    df_single.to_csv("è¿›é˜¶æ± _å•ç»„ç›´é€š.csv", index=False, encoding=config["encoding"])
+    print("é˜¶æ®µ2ï¼šè¿›é˜¶æ± _å•ç»„ç›´é€š.csv å·²ç”Ÿæˆ")
 
-    # ×éÄÚº£Ñ¡³Ø£¨Ã¿×é¿Éµ¥¶ÀÏŞÖÆ£©
+    # ç»„å†…æµ·é€‰æ± ï¼ˆæ¯ç»„å¯å•ç‹¬é™åˆ¶ï¼‰
     haixuan_parts = []
     for gname, ginfo in GROUP_DEFS.items():
-        df_g = df_full[df_full["×éÃû"] == gname].copy()
+        df_g = df_full[df_full["ç»„å"] == gname].copy()
         if df_g.empty:
             continue
-        df_g = df_g.sort_values("ÆÀ·Ö", ascending=False)
+        df_g = df_g.sort_values("è¯„åˆ†", ascending=False)
 
-        # Õâ¶Î²»¶µµ×£ºÒªÃ´ÄãÔÚ group_haixuan_limit ÀïĞ´ÁË£¬¾ÍÓÃÄãĞ´µÄ
-        # Ã»Ğ´¾ÍÓÃ max_rules_per_group
+        # è¿™æ®µä¸å…œåº•ï¼šè¦ä¹ˆä½ åœ¨ group_haixuan_limit é‡Œå†™äº†ï¼Œå°±ç”¨ä½ å†™çš„
+        # æ²¡å†™å°±ç”¨ max_rules_per_group
         if gname in config["group_haixuan_limit"]:
             max_keep = config["group_haixuan_limit"][gname]
         else:
@@ -497,7 +497,7 @@ def stage2_group_enumeration(df_train, df_val, df_stage1):
                 df_candidate = df_g[~df_g.index.isin(selected_idx)]
                 taken = 0
                 for idx, row in df_candidate.iterrows():
-                    conds = json.loads(row["¹æÔòÌõ¼ş"])
+                    conds = json.loads(row["è§„åˆ™æ¡ä»¶"])
                     feats_in_rule = {c[0] for c in conds}
                     if need_set.issubset(feats_in_rule):
                         selected_idx.add(idx)
@@ -517,63 +517,78 @@ def stage2_group_enumeration(df_train, df_val, df_stage1):
         haixuan_parts.append(df_sel)
 
     if len(haixuan_parts) == 0:
-        raise ValueError("×éÄÚº£Ñ¡³ØÎª¿Õ£¬Çë¼ì²é½×¶Î2ÅäÖÃ")
+        raise ValueError("ç»„å†…æµ·é€‰æ± ä¸ºç©ºï¼Œè¯·æ£€æŸ¥é˜¶æ®µ2é…ç½®")
 
     df_haixuan = pd.concat(haixuan_parts, ignore_index=True)
-    df_haixuan.to_csv("×éÄÚº£Ñ¡³Ø.csv", index=False, encoding=config["encoding"])
-    print("½×¶Î2£º×éÄÚº£Ñ¡³Ø.csv ÒÑÉú³É")
+    df_haixuan.to_csv("ç»„å†…æµ·é€‰æ± .csv", index=False, encoding=config["encoding"])
+    print("é˜¶æ®µ2ï¼šç»„å†…æµ·é€‰æ± .csv å·²ç”Ÿæˆ")
 
     return df_full, df_single, df_haixuan, global_baseline
 
-# =============== ½×¶Î3£º×Ô¶¯×éÓë×é×éºÏ£¨ÎŞ¶µµ× + ×éºÏÇ°±¨¸æ£© ===============
+# =============== é˜¶æ®µ3ï¼šè‡ªåŠ¨ç»„ä¸ç»„ç»„åˆï¼ˆæ— å…œåº• + ç»„åˆå‰æŠ¥å‘Šï¼‰ ===============
 def stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline):
     start = time.time()
     label_col = config["label_column"]
     pos_val = config["positive_label"]
     train_size = len(df_train)
 
-    # ±ØĞëÏÔÊ½Ğ´ 2 »ò 3
+    # å¿…é¡»æ˜¾å¼å†™ 2 æˆ– 3
     max_order = config["max_auto_combo_order"]
     if max_order not in (2, 3):
-        raise ValueError("config['max_auto_combo_order'] ±ØĞëÊÇ 2 »ò 3")
+        raise ValueError("config['max_auto_combo_order'] å¿…é¡»æ˜¯ 2 æˆ– 3")
 
-    # ±ØĞëÏÔÊ½Ğ´
+    # å¿…é¡»æ˜¾å¼å†™
     max_rules_per_group_for_combo = config["max_rules_per_group_for_combo"]
 
-    # ---- ÏÈ×ö¡°×éºÏÇ°±¨¸æ¡±£ºÃ¿¸ö×éÓĞ¶àÉÙÌõµ¥×éÖ±Í¨ ----
-    print("[½×¶Î3±¨¸æ] ¸÷×éµ¥×éÖ±Í¨ÌõÊıÈçÏÂ£º")
+    # ---- å…ˆåšâ€œç»„åˆå‰æŠ¥å‘Šâ€ï¼šæ¯ä¸ªç»„æœ‰å¤šå°‘æ¡å•ç»„ç›´é€š ----
+    print("[é˜¶æ®µ3æŠ¥å‘Š] å„ç»„å•ç»„ç›´é€šæ¡æ•°å¦‚ä¸‹ï¼š")
     single_count_by_group = {}
     if not df_single.empty:
         for _, r in df_single.iterrows():
-            g = r["×éÃû"]
+            g = r["ç»„å"]
             single_count_by_group[g] = single_count_by_group.get(g, 0) + 1
     for gname in GROUP_DEFS.keys():
         cnt = single_count_by_group.get(gname, 0)
-        print(f"  - {gname}: {cnt} Ìõ")
+        print(f"  - {gname}: {cnt} æ¡")
 
-    # °´×é²ğº£Ñ¡³Ø + ²Ã¼ô
+    # æŒ‰ç»„æ‹†æµ·é€‰æ±  + è£å‰ª
     group_to_rules_raw = {}
     for _, r in df_haixuan.iterrows():
-        group_to_rules_raw.setdefault(r["×éÃû"], []).append(r)
+        group_to_rules_raw.setdefault(r["ç»„å"], []).append(r)
 
     group_to_rules = {}
     for gname, rules in group_to_rules_raw.items():
         df_tmp = pd.DataFrame(rules)
-        if "ÑµÁ·¾«È·ÂÊ" in df_tmp.columns:
-            df_tmp = df_tmp.sort_values("ÑµÁ·¾«È·ÂÊ", ascending=False)
+        print("[×¶3] Ô¤Îª0é¶¼Ã¼Îª0Ô¶")
+        empty_columns = [
+            "",
+            "",
+            "Ñµ",
+            "ÑµÈ·",
+            "Ö¤",
+            "Ö¤È·",
+            "ß¾È·",
+        ]
+        df_all = pd.DataFrame(columns=empty_columns)
+        df_all.to_csv("Ô¶ÏºÑ¡.csv", index=False, encoding=config["encoding"])
+        df_pass = df_all.copy()
+        df_pass.to_csv("×³_Ô¶Ö±Í¨.csv", index=False, encoding=config["encoding"])
+        print("×¶3É£Ô¶ÏºÑ¡.csv×³_Ô¶Ö±Í¨.csv É£Ä¼")
+        return df_pass
+            df_tmp = df_tmp.sort_values("è®­ç»ƒç²¾ç¡®ç‡", ascending=False)
         df_cut = df_tmp.head(max_rules_per_group_for_combo)
         group_to_rules[gname] = [row for _, row in df_cut.iterrows()]
-        print(f"[½×¶Î3] ×é {gname} ²ÎÓë×éºÏÌõÊı(°´ÅäÖÃ²Ã¼ô): {len(group_to_rules[gname])}")
+        print(f"[é˜¶æ®µ3] ç»„ {gname} å‚ä¸ç»„åˆæ¡æ•°(æŒ‰é…ç½®è£å‰ª): {len(group_to_rules[gname])}")
 
     group_names = list(group_to_rules.keys())
 
-    # ½ø½×ÃÅ¼÷
+    # è¿›é˜¶é—¨æ§›
     min_samples_combo = math.floor(train_size * config["combo_min_sample_ratio"])
     min_samples_combo_high = math.floor(train_size * config["combo_high_precision_min_sample_ratio"])
     bonus_normal = config["combo_precision_bonus"]
     bonus_high = config["combo_high_precision_bonus"]
 
-    # ¹À×ÜÈÎÎñÊı£¨ÓÃ²Ã¼ôºóµÄ£©
+    # ä¼°æ€»ä»»åŠ¡æ•°ï¼ˆç”¨è£å‰ªåçš„ï¼‰
     estimated_total = 0
     for r in range(2, max_order + 1):
         for combo_groups in itertools.combinations(group_names, r):
@@ -584,8 +599,8 @@ def stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline):
                 prod_cnt *= len(group_to_rules[g])
             estimated_total += prod_cnt
     if estimated_total == 0:
-        raise ValueError("½×¶Î3×Ü×éºÏÊı=0£¬¿ÉÄÜËùÓĞ×é¶¼»¥³â»ò²Ã¼ôÎª0£¬Çë¼ì²éÅäÖÃ")
-    print(f"[½×¶Î3] Ô¤¼Æ×Ü×éºÏÊı(²Ã¼ôºó): {estimated_total}")
+        raise ValueError("é˜¶æ®µ3æ€»ç»„åˆæ•°=0ï¼Œå¯èƒ½æ‰€æœ‰ç»„éƒ½äº’æ–¥æˆ–è£å‰ªä¸º0ï¼Œè¯·æ£€æŸ¥é…ç½®")
+    print(f"[é˜¶æ®µ3] é¢„è®¡æ€»ç»„åˆæ•°(è£å‰ªå): {estimated_total}")
 
     rows_all = []
     rows_pass = []
@@ -601,7 +616,7 @@ def stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline):
             return True
         return False
 
-    # ÕıÊ½×éºÏ
+    # æ­£å¼ç»„åˆ
     for r in range(2, max_order + 1):
         for combo_groups in itertools.combinations(group_names, r):
             combo_name = " + ".join(combo_groups)
@@ -609,7 +624,7 @@ def stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline):
             combo_pass = 0
 
             if groups_mutually_exclusive(combo_groups):
-                print(f"[½×¶Î3±¨¸æ] ×éºÏ£º{combo_name} »¥³â£¬Ìø¹ı")
+                print(f"[é˜¶æ®µ3æŠ¥å‘Š] ç»„åˆï¼š{combo_name} äº’æ–¥ï¼Œè·³è¿‡")
                 continue
 
             rule_lists = [group_to_rules[g] for g in combo_groups]
@@ -620,25 +635,25 @@ def stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline):
                 combined_rule = []
                 parent_max_p = 0.0
                 for rule_row in prod:
-                    conds = json.loads(rule_row["¹æÔòÌõ¼ş"])
+                    conds = json.loads(rule_row["è§„åˆ™æ¡ä»¶"])
                     combined_rule.extend(conds)
-                    parent_max_p = max(parent_max_p, rule_row["ÑµÁ·¾«È·ÂÊ"])
+                    parent_max_p = max(parent_max_p, rule_row["è®­ç»ƒç²¾ç¡®ç‡"])
 
                 if has_conflict(combined_rule):
                     done_cnt += 1
-                    print_progress_inline("½×¶Î3/5 ×é¼ä×Ô¶¯×éºÏ", done_cnt, estimated_total, start)
+                    print_progress_inline("é˜¶æ®µ3/5 ç»„é—´è‡ªåŠ¨ç»„åˆ", done_cnt, estimated_total, start)
                     continue
 
                 p_train, n_train, p_val, n_val = calc_metrics(df_train, df_val, combined_rule, label_col, pos_val)
 
                 row = {
-                    "×éºÏ×éÃû": combo_name,
-                    "¹æÔòÌõ¼ş": json.dumps(combined_rule, ensure_ascii=False),
-                    "ÑµÁ·Ñù±¾Êı": n_train,
-                    "ÑµÁ·¾«È·ÂÊ": round(p_train, 4),
-                    "ÑéÖ¤Ñù±¾Êı": n_val,
-                    "ÑéÖ¤¾«È·ÂÊ": round(p_val, 4),
-                    "¸¸¹æÔò×î¸ß¾«È·ÂÊ": round(parent_max_p, 4),
+                    "ç»„åˆç»„å": combo_name,
+                    "è§„åˆ™æ¡ä»¶": json.dumps(combined_rule, ensure_ascii=False),
+                    "è®­ç»ƒæ ·æœ¬æ•°": n_train,
+                    "è®­ç»ƒç²¾ç¡®ç‡": round(p_train, 4),
+                    "éªŒè¯æ ·æœ¬æ•°": n_val,
+                    "éªŒè¯ç²¾ç¡®ç‡": round(p_val, 4),
+                    "çˆ¶è§„åˆ™æœ€é«˜ç²¾ç¡®ç‡": round(parent_max_p, 4),
                 }
                 rows_all.append(row)
 
@@ -647,67 +662,67 @@ def stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline):
                     combo_pass += 1
 
                 done_cnt += 1
-                print_progress_inline("½×¶Î3/5 ×é¼ä×Ô¶¯×éºÏ", done_cnt, estimated_total, start)
+                print_progress_inline("é˜¶æ®µ3/5 ç»„é—´è‡ªåŠ¨ç»„åˆ", done_cnt, estimated_total, start)
 
             sys.stdout.write("\n")
             pass_ratio = (combo_pass / combo_total * 100) if combo_total else 0.0
-            print(f"[½×¶Î3±¨¸æ] ×éºÏ£º{combo_name}  ×ÜÃ¶¾Ù: {combo_total}  ½ø½×: {combo_pass}  Í¨¹ıÂÊ: {pass_ratio:.2f}%")
+            print(f"[é˜¶æ®µ3æŠ¥å‘Š] ç»„åˆï¼š{combo_name}  æ€»æšä¸¾: {combo_total}  è¿›é˜¶: {combo_pass}  é€šè¿‡ç‡: {pass_ratio:.2f}%")
 
     sys.stdout.write("\n")
     df_all = pd.DataFrame(rows_all)
-    df_all.to_csv("×Ô¶¯×éºÏºòÑ¡³Ø.csv", index=False, encoding=config["encoding"])
+    df_all.to_csv("è‡ªåŠ¨ç»„åˆå€™é€‰æ± .csv", index=False, encoding=config["encoding"])
     df_pass = pd.DataFrame(rows_pass)
-    df_pass.to_csv("½ø½×³Ø_×Ô¶¯×éºÏÖ±Í¨.csv", index=False, encoding=config["encoding"])
-    print("½×¶Î3Íê³É£º×Ô¶¯×éºÏºòÑ¡³Ø.csv¡¢½ø½×³Ø_×Ô¶¯×éºÏÖ±Í¨.csv ÒÑÉú³É")
+    df_pass.to_csv("è¿›é˜¶æ± _è‡ªåŠ¨ç»„åˆç›´é€š.csv", index=False, encoding=config["encoding"])
+    print("é˜¶æ®µ3å®Œæˆï¼šè‡ªåŠ¨ç»„åˆå€™é€‰æ± .csvã€è¿›é˜¶æ± _è‡ªåŠ¨ç»„åˆç›´é€š.csv å·²ç”Ÿæˆ")
     return df_pass
 
-# =============== ½×¶Î4¡¢½×¶Î5£¨Ë¼Â·Í¬ÉÏ£¬²»Ğ´¶µµ×£© ===============
-# ÕâÀïË¼Â·Ò»Ñù£¬ÄãÒÑ¾­¶ÔÆë£¬ÎÒ¾Í²»ÔÙÆÌÄÇÃ´³¤ÁË
-# ÄãÕÕÕâ¸ö·ç¸ñ£ºËùÓĞ config ¶¼Ö±½ÓÏÂ±ê£¬ËùÓĞÎÄ¼ş²»´æÔÚ¾Í raise
+# =============== é˜¶æ®µ4ã€é˜¶æ®µ5ï¼ˆæ€è·¯åŒä¸Šï¼Œä¸å†™å…œåº•ï¼‰ ===============
+# è¿™é‡Œæ€è·¯ä¸€æ ·ï¼Œä½ å·²ç»å¯¹é½ï¼Œæˆ‘å°±ä¸å†é“ºé‚£ä¹ˆé•¿äº†
+# ä½ ç…§è¿™ä¸ªé£æ ¼ï¼šæ‰€æœ‰ config éƒ½ç›´æ¥ä¸‹æ ‡ï¼Œæ‰€æœ‰æ–‡ä»¶ä¸å­˜åœ¨å°± raise
 
 def main():
-    # 1. Êı¾İ
+    # 1. æ•°æ®
     if not os.path.exists(config["data_path"]):
-        raise FileNotFoundError(f"Êı¾İÎÄ¼ş²»´æÔÚ: {config['data_path']}")
+        raise FileNotFoundError(f"æ•°æ®æ–‡ä»¶ä¸å­˜åœ¨: {config['data_path']}")
     df = pd.read_csv(config["data_path"], encoding=config["encoding"])
     if config["label_column"] not in df.columns:
-        raise ValueError(f"Êı¾İÖĞÕÒ²»µ½±êÇ©ÁĞ {config['label_column']}")
+        raise ValueError(f"æ•°æ®ä¸­æ‰¾ä¸åˆ°æ ‡ç­¾åˆ— {config['label_column']}")
     df = apply_dependencies(df)
 
     df_train = df.sample(frac=config["train_ratio"], random_state=config["random_seed"]).reset_index(drop=True)
     df_val = df.drop(df_train.index).reset_index(drop=True)
 
-    # ½×¶Î1
+    # é˜¶æ®µ1
     if config["stages"]["stage_1_coarse_threshold"]:
         df_stage1 = stage1_gen_thresholds(df_train)
     else:
-        if not os.path.exists("µ¥ÌØÕ÷ÄÜ´òãĞÖµ±í.csv"):
-            raise FileNotFoundError("Äã¹ØÁË½×¶Î1£¬µ«µ±Ç°Ä¿Â¼Ã»ÓĞ µ¥ÌØÕ÷ÄÜ´òãĞÖµ±í.csv")
-        df_stage1 = pd.read_csv("µ¥ÌØÕ÷ÄÜ´òãĞÖµ±í.csv", encoding=config["encoding"])
+        if not os.path.exists("å•ç‰¹å¾èƒ½æ‰“é˜ˆå€¼è¡¨.csv"):
+            raise FileNotFoundError("ä½ å…³äº†é˜¶æ®µ1ï¼Œä½†å½“å‰ç›®å½•æ²¡æœ‰ å•ç‰¹å¾èƒ½æ‰“é˜ˆå€¼è¡¨.csv")
+        df_stage1 = pd.read_csv("å•ç‰¹å¾èƒ½æ‰“é˜ˆå€¼è¡¨.csv", encoding=config["encoding"])
 
-    # ½×¶Î2
+    # é˜¶æ®µ2
     if config["stages"]["stage_2_group_enumeration"]:
         df_full, df_single, df_haixuan, global_baseline = stage2_group_enumeration(df_train, df_val, df_stage1)
     else:
-        need_files = ["×éÄÚÍêÕû³Ø.csv", "×éÄÚº£Ñ¡³Ø.csv", "½ø½×³Ø_µ¥×éÖ±Í¨.csv"]
+        need_files = ["ç»„å†…å®Œæ•´æ± .csv", "ç»„å†…æµ·é€‰æ± .csv", "è¿›é˜¶æ± _å•ç»„ç›´é€š.csv"]
         for f in need_files:
             if not os.path.exists(f):
-                raise FileNotFoundError(f"Äã¹ØÁË½×¶Î2£¬µ«µ±Ç°Ä¿Â¼Ã»ÓĞ {f}")
-        df_full = pd.read_csv("×éÄÚÍêÕû³Ø.csv", encoding=config["encoding"])
-        df_haixuan = pd.read_csv("×éÄÚº£Ñ¡³Ø.csv", encoding=config["encoding"])
-        df_single = pd.read_csv("½ø½×³Ø_µ¥×éÖ±Í¨.csv", encoding=config["encoding"])
+                raise FileNotFoundError(f"ä½ å…³äº†é˜¶æ®µ2ï¼Œä½†å½“å‰ç›®å½•æ²¡æœ‰ {f}")
+        df_full = pd.read_csv("ç»„å†…å®Œæ•´æ± .csv", encoding=config["encoding"])
+        df_haixuan = pd.read_csv("ç»„å†…æµ·é€‰æ± .csv", encoding=config["encoding"])
+        df_single = pd.read_csv("è¿›é˜¶æ± _å•ç»„ç›´é€š.csv", encoding=config["encoding"])
         global_baseline = (df_train[config["label_column"]] == config["positive_label"]).mean()
 
-    # ½×¶Î3
+    # é˜¶æ®µ3
     if config["stages"]["stage_3_auto_group_combo"]:
         stage3_auto_combo(df_train, df_val, df_haixuan, df_single, global_baseline)
     else:
-        if not os.path.exists("½ø½×³Ø_×Ô¶¯×éºÏÖ±Í¨.csv"):
-            raise FileNotFoundError("Äã¹ØÁË½×¶Î3£¬µ«µ±Ç°Ä¿Â¼Ã»ÓĞ ½ø½×³Ø_×Ô¶¯×éºÏÖ±Í¨.csv")
+        if not os.path.exists("è¿›é˜¶æ± _è‡ªåŠ¨ç»„åˆç›´é€š.csv"):
+            raise FileNotFoundError("ä½ å…³äº†é˜¶æ®µ3ï¼Œä½†å½“å‰ç›®å½•æ²¡æœ‰ è¿›é˜¶æ± _è‡ªåŠ¨ç»„åˆç›´é€š.csv")
 
-    # ½×¶Î4¡¢½×¶Î5 Äã°´Í¬Ñù·ç¸ñĞ´£ºÈ±ÎÄ¼ş¾Í±¨´í£¬È±ÅäÖÃ¾Í±¨´í
+    # é˜¶æ®µ4ã€é˜¶æ®µ5 ä½ æŒ‰åŒæ ·é£æ ¼å†™ï¼šç¼ºæ–‡ä»¶å°±æŠ¥é”™ï¼Œç¼ºé…ç½®å°±æŠ¥é”™
 
-    print("È«²¿½×¶ÎÖ´ĞĞÍê±Ï¡£")
+    print("å…¨éƒ¨é˜¶æ®µæ‰§è¡Œå®Œæ¯•ã€‚")
 
 
 if __name__ == "__main__":
